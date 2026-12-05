@@ -4,20 +4,6 @@
   padding: 0 clamp(14px, 4vw, 44px) 45px;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 76px;
-}
-
-.brand {
-  display: inline-flex;
-  text-decoration: none;
-  border-radius: 8px;
-}
-
 .hero {
   padding-block: clamp(28px, 5vw, 58px);
 }
@@ -203,6 +189,94 @@
   color: var(--green);
   cursor: pointer;
   font-weight: 650;
+}
+
+.resourceLinks {
+  border-top: 1px solid var(--line);
+  padding: 9px 0 0;
+  margin: 9px 0 0;
+  list-style: none;
+  color: var(--green);
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.resources {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.resources section {
+  padding: clamp(16px, 3vw, 25px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  scroll-margin-top: 18px;
+}
+
+.resources section:target, .accordion details[open] {
+  border-color: #759674;
+}
+
+.resources p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.resources h3 {
+  margin-top: 20px;
+}
+
+.accordion {
+  margin-top: 12px;
+}
+
+.accordion details {
+  margin-top: 6px;
+}
+
+.accordion details[open] {
+  background: #fafcf7;
+}
+
+.systemOverview, .rolePreview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.systemOverview .accordion, .systemOverview .accordion details:first-child { margin-top: 0; }
+.flowImage { display: block; width: 100%; height: auto; border-radius: 9px; }
+.roleButtons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+.roleButtons button[aria-pressed="true"] { background: var(--green); color: white; border-color: var(--green); }
+.roleRecord { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #fafcf7; }
+.roleRecord h4, .roleRecord dl, .roleRecord dd { margin: 0; }
+.roleRecord dl > div { margin-top: 8px; }
+.roleRecord dt { color: var(--green); font-weight: 650; }
+.roleRecord dd { color: var(--muted); }
+
+.storageMap { margin-top: 20px; padding: 14px; border: 1px solid #cbdab9; border-radius: 10px; background: #edf3e7; }
+.storageMap h3 { margin: 0; }
+.storageNodes { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 8px; padding: 14px 0; }
+.storageNodes::before { content: ""; position: absolute; top: 106px; inset-inline: 16.67%; border-top: 1px solid #759674; }
+.storageNode { position: relative; display: grid; align-content: start; justify-items: start; gap: 3px; min-height: 92px; padding: 9px; border: 1px solid #a8bda2; border-radius: 8px; color: var(--green); background: white; text-align: left; }
+.storageNode[data-node="host"] { grid-column: 1 / -1; justify-self: center; min-width: 45%; }
+.storageNode:not([data-node="host"])::before { content: ""; position: absolute; bottom: 100%; left: 50%; height: 22px; border-left: 1px solid #759674; }
+.storageNode span { font-size: .8rem; }
+.storageNode[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: white; }
+.storageNode:hover { box-shadow: 0 0 0 2px #a8bda2; }
+
+@media (max-width: 480px) {
+  .storageNodes { grid-template-columns: 1fr; gap: 8px; }
+  .storageNodes::before, .storageNode:not([data-node="host"])::before { display: none; }
+  .storageNode, .storageNode[data-node="host"] { min-height: 0; justify-self: stretch; }
+}
+
+@media (max-width: 940px) {
+  .systemOverview, .rolePreview { grid-template-columns: minmax(0, 1fr); }
 }
 
 .example dl {

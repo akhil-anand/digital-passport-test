@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { categories, formatDate, type Passport } from "@/lib/passport";
 import { Badge, Brand, Icon, ProductIcon, SelectWrap } from "./ui";
 import { Editor, Share } from "./overlays";
+import { ProductTour } from "./product-tour";
+
+const tourKey = "folio.dashboard-tour.v1";
 
 const views = [
   { value: "All", label: "All passports", icon: "passport", color: "mint" },
@@ -13,7 +16,7 @@ const views = [
 ] as const;
 
 type View = (typeof views)[number]["value"];
-type Overlay = { type: "edit"; passport?: Passport } | { type: "share"; passport: Passport };
+type Overlay = { type: "edit"; passport?: Passport } | { type: "share" | "practice"; passport: Passport };
 
 export default function Dashboard({ initialPassports, readOnly = false }: {
   initialPassports: Passport[];
@@ -26,8 +29,22 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
   const [newest, setNewest] = useState(true);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [showTour, setShowTour] = useState(false);
+
+  useEffect(() => {
+    const start = window.setTimeout(() => {
+      try {
+        if (localStorage.getItem(tourKey)) return;
+      } catch {
+        // The tour still works when browser storage is disabled.
+      }
+      setShowTour(true);
+    }, 0);
+    return () => window.clearTimeout(start);
+  }, []);
 
   const published = passports.filter((passport) => passport.status === "Published").length;
+  const publishedExample = passports.find((passport) => passport.status === "Published");
   const counts = { All: passports.length, Published: published, Draft: passports.length - published };
   const keywords = query.trim().toLowerCase().split(/\s+/);
   const results = passports.filter((passport) => {
@@ -36,6 +53,31 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
       (!category || passport.category === category) &&
       keywords.every((term) => searchable.includes(term));
   }).sort((a, b) => newest ? b.updatedAt.localeCompare(a.updatedAt) : a.updatedAt.localeCompare(b.updatedAt));
+
+  const publishedResult = results.find((passport) => passport.status === "Published");
+  const tourSteps = [
+    { target: "counts", title: "Check passport status", description: "See how many passports are published or still in draft. Select a count to filter the registry." },
+    { target: "search", title: "Find a product", description: "Search by product name, SKU or passport ID, or narrow the registry by category." },
+    ...(publishedResult ? [{ target: "share", title: "Open and share a published passport", description: "Use the globe to open the customer view. Use the QR button to copy the link or download the label." }] : []),
+    { target: "create", title: "Create a passport", description: readOnly
+      ? "Try the creation walkthrough with a prefilled example. Practice changes are temporary."
+      : "Follow the creation walkthrough to enter product details, then save a draft or publish it." },
+  ];
+  const createLabel = readOnly ? "Try the walkthrough" : "New passport";
+
+  function closeTour() {
+    setShowTour(false);
+    try {
+      localStorage.setItem(tourKey, "seen");
+    } catch {
+      // Dismissing the tour does not depend on browser storage.
+    }
+  }
+
+  function openCreator() {
+    if (!readOnly) setOverlay({ type: "edit" });
+    else if (publishedExample) setOverlay({ type: "practice", passport: publishedExample });
+  }
 
   function save(passport: Passport) {
     setPassports((current) => [passport, ...current.filter((item) => item.id !== passport.id)]);
@@ -50,7 +92,7 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="sidebar-brand"><Brand /><span>Product Passports</span></div>
+        <div className="sidebar-brand"><Link href="/" aria-label="DPP App home"><Brand /></Link><span>Product Passports</span></div>
         <nav aria-label="Workspace" className="workspace-nav">
           <p>Workspace</p>
           {views.map(({ value, label, icon }) => (
@@ -68,7 +110,12 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
       <main className="workspace">
         <header className="topbar">
           <span>Workspace <span className="breadcrumb-divider">/</span> <strong>Product passports</strong></span>
-          {!readOnly && <button type="button" className="button primary" onClick={() => setOverlay({ type: "edit" })}><Icon name="plus" size={18} /> New passport</button>}
+          <div className="topbar-actions">
+            <button type="button" className="button secondary" onClick={() => setShowTour(true)}>Take a tour</button>
+            {(!readOnly || publishedExample) && <button type="button" className="button primary" data-tour="create" onClick={openCreator}>
+              {!readOnly && <Icon name="plus" size={18} />}{createLabel}
+            </button>}
+          </div>
         </header>
         <div className="content">
           <section className="hero">
@@ -88,7 +135,7 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
             </div>
           </section>
 
-          <div className="stats" aria-label="Passport counts">
+          <div className="stats" data-tour="counts" aria-label="Passport counts">
             {views.map(({ value, label, icon, color }) => (
               <button key={value} type="button" className="stat" aria-pressed={view === value} onClick={() => setView(value)}>
                 <span className={`stat-icon ${color}`}><Icon name={icon} size={21} /></span>
@@ -103,7 +150,7 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
               <span className="registry-count" aria-live="polite">{results.length} {results.length === 1 ? "passport" : "passports"}</span>
             </header>
             <div className="registry-box">
-              <div className="registry-tools">
+              <div className="registry-tools" data-tour="search">
                 <label className="search">
                   <span className="sr-only">Search passports</span><Icon name="search" size={17} />
                   <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by product, SKU or ID…" />
@@ -136,7 +183,7 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
                         <td>{passport.category}</td>
                         <td><Badge status={passport.status} /></td>
                         <td><time dateTime={passport.updatedAt}>{formatDate(passport.updatedAt)}</time></td>
-                        <td><div className="row-actions">
+                        <td><div className="row-actions" data-tour={passport.id === publishedResult?.id ? "share" : undefined}>
                           {passport.status === "Published" && <>
                             <Link className="icon-button" href={`/passport/${passport.id}`} prefetch={false} aria-label={`View ${passport.name} passport`} title="View passport"><Icon name="globe" size={17} /></Link>
                             <button className="icon-button" type="button" onClick={() => setOverlay({ type: "share", passport })} aria-label={`Share ${passport.name} passport`} title="Share passport"><Icon name="qr" size={17} /></button>
@@ -160,7 +207,12 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
         </div>
       </main>
 
+      {showTour && <ProductTour steps={tourSteps} createLabel={createLabel} onClose={closeTour} onCreate={() => {
+        closeTour();
+        openCreator();
+      }} />}
       {overlay?.type === "edit" && <Editor passport={overlay.passport} onDismiss={() => setOverlay(null)} onSaved={save} />}
+      {overlay?.type === "practice" && <Editor practiceSample={overlay.passport} onDismiss={() => setOverlay(null)} onSaved={save} />}
       {overlay?.type === "share" && <Share passport={overlay.passport} onDismiss={() => setOverlay(null)} />}
     </div>
   );

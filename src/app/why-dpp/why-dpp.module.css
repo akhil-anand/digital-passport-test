@@ -1,0 +1,84 @@
+﻿.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 52px);
+  padding: clamp(22px, 4vw, 48px);
+}
+
+.heroCopy p { margin-bottom: 20px; }
+.heroImage, .featureImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #dce2d7;
+}
+
+.section { margin: clamp(30px, 6vw, 64px) 0; scroll-margin-top: 20px; }
+.intro { margin-bottom: 18px; }
+.intro p, .stageBody, .feature dd, .regulatory p { color: var(--muted); }
+.intro p { margin-top: 6px; }
+
+.timeline { position: relative; list-style: none; padding: 0; margin: 0; }
+.timeline::before { content: ""; position: absolute; top: 20px; bottom: 30px; left: 17px; border-left: 1px solid #a0b795; }
+.timeline > li { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; margin-bottom: 10px; align-items: start; }
+.marker { display: grid; place-items: center; height: 35px; width: 35px; margin-top: 11px; border-radius: 50%; color: var(--green); background: #e8efd9; font-weight: 700; }
+.timeline details { background: white; border: 1px solid var(--line); border-radius: 12px; }
+.timeline details[open] { border-color: #759674; }
+.timeline summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; padding: 13px 16px; list-style: none; border-radius: 12px; }
+.timeline summary::-webkit-details-marker { display: none; }
+.timeline summary:hover { background: #f5f8f1; }
+.timeline summary small { display: block; color: var(--muted); }
+.timeline summary svg { flex: none; transition: transform 180ms ease; }
+.timeline details[open] summary svg { transform: rotate(180deg); }
+.stageBody { padding: 0 16px 16px; }
+.timeline details[open] .stageBody { animation: reveal 220ms ease-out both; }
+.example { margin-top: 10px; padding: 10px 12px; border-left: 3px solid #759674; background: #eef4e9; color: var(--green); }
+
+.feature, .regulatory { display: grid; align-items: center; gap: clamp(18px, 4vw, 40px); }
+.feature { grid-template-columns: 1fr 1fr; }
+.feature dl { margin: 12px 0 0; }
+.feature dl div + div { margin-top: 8px; }
+.feature dt { font-weight: 700; }
+.feature dd { margin: 0; }
+.regulatory { grid-template-columns: 1fr auto; border-top: 1px solid var(--line); margin-top: clamp(30px, 6vw, 64px); padding-top: 24px; }
+.regulatory p { margin: 6px 0; }
+.regulatory > a { justify-self: start; }
+.policyDates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; padding: 0; margin: 16px 0; list-style: none; }
+.policyDates li { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+.policyDates time { display: block; color: var(--green); font-weight: 700; }
+.policySource { margin-top: 10px; }
+.examplesTitle { margin-top: 22px; }
+.exampleSources { margin: 10px 0 0; padding-left: 1.2rem; }
+.productExampleTitle { margin: 0; font-size: 1.1rem; }
+.circular { margin-top: 24px; padding: clamp(16px, 4vw, 28px); border: 1px solid #cbdab9; border-radius: 12px; background: #eef4e9; }
+.circular p { margin-top: 7px; color: var(--muted); }
+.circularLayout { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); align-items: center; gap: 16px; margin: 20px 0; }
+.circularWheel { position: relative; display: grid; place-items: center; width: min(215px, calc(100% - 70px)); aspect-ratio: 1; margin: 20px auto 6px; border: 3px solid #759674; border-radius: 50%; background: #e2edda; }
+.wheelCenter { display: grid; justify-items: center; gap: 6px; color: var(--green); font-size: .85rem; }
+.circularWheel button { position: absolute; display: flex; align-items: center; gap: 4px; padding: 6px 8px; min-height: 44px; border: 1px solid #759674; border-radius: 999px; background: white; color: var(--green); font-size: .8rem; font-weight: 650; transform: translate(-50%, -50%); }
+.circularWheel button:nth-of-type(1) { left: 50%; top: 0; }
+.circularWheel button:nth-of-type(2) { left: 93%; top: 75%; }
+.circularWheel button:nth-of-type(3) { left: 7%; top: 75%; }
+.circularWheel button:hover { background: #f5f8f1; }
+.circularWheel button[aria-pressed="true"] { background: var(--green); color: white; }
+.circularStage { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+.circularStage h4 { margin: 0; }
+.circularStage > div { animation: reveal 220ms ease-out both; }
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+  .hero, .feature, .regulatory, .circularLayout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline details[open] .stageBody, .circularStage > div { animation: none; }
+  .timeline summary svg { transition: none; }
+}

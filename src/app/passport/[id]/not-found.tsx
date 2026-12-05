@@ -6,7 +6,7 @@ export default function PassportNotFound() {
       <section className="empty">
         <h1>Passport unavailable</h1>
         <p>Check the link or ask the product supplier for its current passport.</p>
-        <Link href="/" className="button secondary">Back to workspace</Link>
+        <Link href="/dashboard" className="button secondary">Back to workspace</Link>
       </section>
     </main>
   );

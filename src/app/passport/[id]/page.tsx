@@ -24,7 +24,7 @@ export default async function PassportPage({ params }: PageProps<"/passport/[id]
 
   return (
     <main className="public-page">
-      <header className="public-header"><Brand /><Link href="/">Workspace</Link></header>
+      <header className="public-header"><Brand /><Link href="/dashboard">Workspace</Link></header>
       <section className="hero public-hero">
         <div className="hero-copy">
           <div className="eyebrow"><Icon name="passport" size={16} /> Digital product passport</div>

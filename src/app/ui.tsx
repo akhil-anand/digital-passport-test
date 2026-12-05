@@ -33,7 +33,7 @@ export function Icon({ name, size = 20 }: { name: keyof typeof strokes; size?: n
 }
 
 export function Brand() {
-  return <span className="brand"><span className="brand-mark"><Icon name="passport" size={22} /></span> Folio<span>.</span></span>;
+  return <span className="brand"><span className="brand-mark"><Icon name="passport" size={22} /></span> DPP App<span>.</span></span>;
 }
 
 export function Badge({ status }: { status: Status }) {
