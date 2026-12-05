@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { categories, formatDate, type Passport } from "@/lib/passport";
+import { categories, fields, formatDate, type Passport } from "@/lib/passport";
 import { Badge, Brand, Icon, ProductIcon, SelectWrap } from "./ui";
 import { Editor, Share } from "./overlays";
 import { ProductTour } from "./product-tour";
+import { DashboardProgress } from "./dashboard-progress";
 
 const tourKey = "folio.dashboard-tour.v1";
 
@@ -16,6 +17,7 @@ const views = [
 ] as const;
 
 type View = (typeof views)[number]["value"];
+type Readiness = "all" | "missing" | "complete";
 type Overlay = { type: "edit"; passport?: Passport } | { type: "share" | "practice"; passport: Passport };
 
 export default function Dashboard({ initialPassports, readOnly = false }: {
@@ -24,6 +26,7 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
 }) {
   const [passports, setPassports] = useState(initialPassports);
   const [view, setView] = useState<View>("All");
+  const [readiness, setReadiness] = useState<Readiness>("all");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [newest, setNewest] = useState(true);
@@ -43,13 +46,22 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
     return () => window.clearTimeout(start);
   }, []);
 
-  const published = passports.filter((passport) => passport.status === "Published").length;
-  const publishedExample = passports.find((passport) => passport.status === "Published");
-  const counts = { All: passports.length, Published: published, Draft: passports.length - published };
+  const published = passports.filter((passport) => passport.status === "Published");
+  const publishedExample = published[0];
+  const drafts = passports.filter((passport) => passport.status === "Draft");
+  const missingFields = new Map(drafts.map((passport) => [
+    passport.id,
+    fields.filter(({ key }) => !passport[key]?.trim()).map(({ label }) => label),
+  ]));
+  const incompleteCount = drafts.filter(({ id }) => (missingFields.get(id)?.length ?? 0) > 0).length;
+  const counts = { All: passports.length, Published: published.length, Draft: drafts.length };
   const keywords = query.trim().toLowerCase().split(/\s+/);
   const results = passports.filter((passport) => {
     const searchable = `${passport.name} ${passport.sku} ${passport.id} ${passport.manufacturer}`.toLowerCase();
+    const missing = missingFields.get(passport.id);
+    const matchesReadiness = readiness === "all" || (missing && (readiness === "missing" ? missing.length > 0 : missing.length === 0));
     return (view === "All" || passport.status === view) &&
+      matchesReadiness &&
       (!category || passport.category === category) &&
       keywords.every((term) => searchable.includes(term));
   }).sort((a, b) => newest ? b.updatedAt.localeCompare(a.updatedAt) : a.updatedAt.localeCompare(b.updatedAt));
@@ -57,6 +69,7 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
   const publishedResult = results.find((passport) => passport.status === "Published");
   const tourSteps = [
     { target: "counts", title: "Check passport status", description: "See how many passports are published or still in draft. Select a count to filter the registry." },
+    { target: "readiness", title: "Review draft completeness", description: "Find drafts with missing fields and drafts that have all the fields in the current template." },
     { target: "search", title: "Find a product", description: "Search by product name, SKU or passport ID, or narrow the registry by category." },
     ...(publishedResult ? [{ target: "share", title: "Open and share a published passport", description: "Use the globe to open the customer view. Use the QR button to copy the link or download the label." }] : []),
     { target: "create", title: "Create a passport", description: readOnly
@@ -79,9 +92,23 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
     else if (publishedExample) setOverlay({ type: "practice", passport: publishedExample });
   }
 
+  function changeView(next: View) {
+    setView(next);
+    setReadiness("all");
+  }
+
+  function reviewDrafts(filter: Readiness) {
+    setView("Draft");
+    setReadiness(filter);
+    setQuery("");
+    setCategory("");
+    const registry = document.getElementById("registry-title");
+    registry?.focus();
+  }
+
   function save(passport: Passport) {
     setPassports((current) => [passport, ...current.filter((item) => item.id !== passport.id)]);
-    setView(passport.status);
+    changeView(passport.status);
     setQuery("");
     setCategory("");
     setNewest(true);
@@ -96,7 +123,7 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
         <nav aria-label="Workspace" className="workspace-nav">
           <p>Workspace</p>
           {views.map(({ value, label, icon }) => (
-            <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)}>
+            <button key={value} type="button" aria-pressed={view === value} onClick={() => changeView(value)}>
               <Icon name={icon} size={17} /><span>{label}</span><span className="nav-count">{counts[value]}</span>
             </button>
           ))}
@@ -137,16 +164,47 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
 
           <div className="stats" data-tour="counts" aria-label="Passport counts">
             {views.map(({ value, label, icon, color }) => (
-              <button key={value} type="button" className="stat" aria-pressed={view === value} onClick={() => setView(value)}>
+              <button key={value} type="button" className="stat" aria-pressed={view === value} onClick={() => changeView(value)}>
                 <span className={`stat-icon ${color}`}><Icon name={icon} size={21} /></span>
                 <span><span className="stat-label">{value === "All" ? "Total passports" : label}</span><strong>{counts[value]}</strong></span>
               </button>
             ))}
           </div>
 
+          <div className="dashboard-work">
+            <section className="dashboard-card" data-tour="readiness" aria-labelledby="readiness-title">
+              <h2 id="readiness-title">Draft readiness</h2>
+              <p>Check which fields are filled in the current template. Review evidence and product-specific requirements before publishing.</p>
+              <div className="dashboard-card-actions">
+                <button type="button" className="button secondary" onClick={() => reviewDrafts("missing")}>
+                  Missing fields <strong>{incompleteCount}</strong>
+                </button>
+                <button type="button" className="button secondary" onClick={() => reviewDrafts("complete")}>
+                  Fields complete <strong>{drafts.length - incompleteCount}</strong>
+                </button>
+              </div>
+            </section>
+            <section className="dashboard-card" aria-labelledby="delivery-title">
+              <h2 id="delivery-title">Customer access</h2>
+              {publishedExample ? <>
+                <p>Open a published passport as a customer or get its link and printable QR label.</p>
+                <strong className="dashboard-product">{publishedExample.name}</strong>
+                <div className="dashboard-card-actions">
+                  <Link className="button secondary" href={`/passport/${publishedExample.id}`}>Open customer view</Link>
+                  <button type="button" className="button secondary" onClick={() => setOverlay({ type: "share", passport: publishedExample })}>
+                    <Icon name="qr" size={17} /> Get QR label
+                  </button>
+                </div>
+              </> : <p>Publish a passport to make its customer page, link, and QR label available.</p>}
+            </section>
+          </div>
+
+          <DashboardProgress passports={passports} publishedCount={counts.Published}
+            completeDraftCount={drafts.length - incompleteCount} />
+
           <section className="registry" aria-labelledby="registry-title">
             <header className="registry-heading">
-              <div><h2 id="registry-title">Passport registry</h2><p>{readOnly ? "Browse sample products and share published passports." : "Find, edit and share your product records."}</p></div>
+              <div><h2 id="registry-title" tabIndex={-1}>Passport registry</h2><p>{readOnly ? "Browse sample products and share published passports." : "Find, edit and share your product records."}</p></div>
               <span className="registry-count" aria-live="polite">{results.length} {results.length === 1 ? "passport" : "passports"}</span>
             </header>
             <div className="registry-box">
@@ -161,6 +219,13 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
                     {categories.map((item) => <option key={item}>{item}</option>)}
                   </select>
                 </SelectWrap>
+                {view === "Draft" && <SelectWrap>
+                  <select aria-label="Filter by draft completeness" value={readiness} onChange={(event) => setReadiness(event.target.value as Readiness)}>
+                    <option value="all">All drafts</option>
+                    <option value="missing">Missing fields</option>
+                    <option value="complete">Fields complete</option>
+                  </select>
+                </SelectWrap>}
               </div>
               {results.length ? (
                 <div className="table-scroll">
@@ -172,33 +237,43 @@ export default function Dashboard({ initialPassports, readOnly = false }: {
                       </th>
                       <th scope="col"><span className="sr-only">Actions</span></th>
                     </tr></thead>
-                    <tbody>{results.map((passport) => (
-                      <tr key={passport.id}>
-                        <th scope="row">
-                          <div className="product"><ProductIcon category={passport.category} /><div>
-                            {readOnly ? <strong>{passport.name}</strong> : <button type="button" className="product-name" onClick={() => setOverlay({ type: "edit", passport })}>{passport.name}</button>}
-                            <span>{passport.sku}</span>
-                          </div></div>
-                        </th>
-                        <td>{passport.category}</td>
-                        <td><Badge status={passport.status} /></td>
-                        <td><time dateTime={passport.updatedAt}>{formatDate(passport.updatedAt)}</time></td>
-                        <td><div className="row-actions" data-tour={passport.id === publishedResult?.id ? "share" : undefined}>
-                          {passport.status === "Published" && <>
-                            <Link className="icon-button" href={`/passport/${passport.id}`} prefetch={false} aria-label={`View ${passport.name} passport`} title="View passport"><Icon name="globe" size={17} /></Link>
-                            <button className="icon-button" type="button" onClick={() => setOverlay({ type: "share", passport })} aria-label={`Share ${passport.name} passport`} title="Share passport"><Icon name="qr" size={17} /></button>
-                          </>}
-                          {!readOnly && <button className="icon-button" type="button" onClick={() => setOverlay({ type: "edit", passport })} aria-label={`Edit ${passport.name} passport`} title="Edit passport"><Icon name="edit" size={17} /></button>}
-                        </div></td>
-                      </tr>
-                    ))}</tbody>
+                    <tbody>{results.map((passport) => {
+                      const missing = missingFields.get(passport.id);
+                      return (
+                        <tr key={passport.id}>
+                          <th scope="row">
+                            <div className="product"><ProductIcon category={passport.category} /><div>
+                              {readOnly ? <strong>{passport.name}</strong> : <button type="button" className="product-name" onClick={() => setOverlay({ type: "edit", passport })}>{passport.name}</button>}
+                              <span>{passport.sku}</span>
+                            </div></div>
+                          </th>
+                          <td>{passport.category}</td>
+                          <td>
+                            <Badge status={passport.status} />
+                            {missing && <details className="draft-fields">
+                              <summary>{missing.length ? `${missing.length} missing` : "Fields complete"}</summary>
+                              {missing.length > 0 && <p><strong>Pending.</strong> {missing.join(", ")}</p>}
+                              <p><strong>Filled.</strong> {fields.filter(({ label }) => !missing.includes(label)).map(({ label }) => label).join(", ") || "None yet"}</p>
+                            </details>}
+                          </td>
+                          <td><time dateTime={passport.updatedAt}>{formatDate(passport.updatedAt)}</time></td>
+                          <td><div className="row-actions" data-tour={passport.id === publishedResult?.id ? "share" : undefined}>
+                            {passport.status === "Published" && <>
+                              <Link className="icon-button" href={`/passport/${passport.id}`} prefetch={false} aria-label={`View ${passport.name} passport`} title="View passport"><Icon name="globe" size={17} /></Link>
+                              <button className="icon-button" type="button" onClick={() => setOverlay({ type: "share", passport })} aria-label={`Share ${passport.name} passport`} title="Share passport"><Icon name="qr" size={17} /></button>
+                            </>}
+                            {!readOnly && <button className="icon-button" type="button" onClick={() => setOverlay({ type: "edit", passport })} aria-label={`Edit ${passport.name} passport`} title="Edit passport"><Icon name="edit" size={17} /></button>}
+                          </div></td>
+                        </tr>
+                      );
+                    })}</tbody>
                   </table>
                 </div>
               ) : (
                 <div className="empty">
                   <Icon name="search" size={25} />
                   <h3>No matching passports</h3><p>{readOnly ? "Clear the filters to see more passports." : "Clear the filters or create a new passport."}</p>
-                  <button className="button secondary" type="button" onClick={() => { setView("All"); setCategory(""); setQuery(""); }}>Clear filters</button>
+                  <button className="button secondary" type="button" onClick={() => { changeView("All"); setCategory(""); setQuery(""); }}>Clear filters</button>
                 </div>
               )}
             </div>

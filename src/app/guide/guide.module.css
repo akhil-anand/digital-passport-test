@@ -27,65 +27,6 @@
   max-width: 57ch;
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 236px;
-  align-items: start;
-  gap: clamp(20px, 4vw, 44px);
-  margin-top: 28px;
-}
-
-.workflow {
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-}
-
-.workflow > h2 {
-  margin: 0 0 18px;
-  font-size: clamp(1.3rem, 3vw, 1.8rem);
-  line-height: 1.2;
-  letter-spacing: -.035em;
-}
-
-.contents {
-  grid-column: 2;
-  grid-row: 1;
-  position: sticky;
-  top: 20px;
-  background: #fdfefb;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 15px 17px;
-}
-
-.contents h2 {
-  font-size: 1rem;
-  font-weight: 690;
-  margin-bottom: 7px;
-}
-
-.contents ol {
-  margin: 0;
-  padding-left: 1.35rem;
-  color: var(--muted);
-  font-size: .9rem;
-}
-
-.contents li + li {
-  margin-top: 3px;
-}
-
-.contents a {
-  display: inline-block;
-  padding: 4px 0;
-  text-underline-offset: 3px;
-}
-
-.contents a:hover, .reference a:hover {
-  color: #285c3f;
-}
-
 .timeline {
   list-style: none;
   padding: 0;
@@ -191,23 +132,13 @@
   font-weight: 650;
 }
 
-.resourceLinks {
-  border-top: 1px solid var(--line);
-  padding: 9px 0 0;
-  margin: 9px 0 0;
-  list-style: none;
-  color: var(--green);
-  font-size: .9rem;
-  font-weight: 650;
-}
-
-.resources {
+.tabbedGuide {
   display: grid;
-  gap: 18px;
+  gap: 14px;
   margin-top: 24px;
 }
 
-.resources section {
+.tabbedGuide [role="tabpanel"] > section {
   padding: clamp(16px, 3vw, 25px);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -215,16 +146,16 @@
   scroll-margin-top: 18px;
 }
 
-.resources section:target, .accordion details[open] {
+.tabbedGuide section:target, .accordion details[open] {
   border-color: #759674;
 }
 
-.resources p {
+.tabbedGuide p {
   margin-top: 8px;
   color: var(--muted);
 }
 
-.resources h3 {
+.tabbedGuide [role="tabpanel"] > section > h3 {
   margin-top: 20px;
 }
 
@@ -311,33 +242,8 @@
   border-top: 1px solid var(--line);
 }
 
-@media (max-width: 800px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 21px;
-  }
-
-  .contents, .workflow {
-    grid-area: auto;
-  }
-
-  .contents {
-    position: static;
-  }
-
-  .contents ol {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 22px;
-  }
-
-  .contents li + li {
-    margin-top: 0;
-  }
-}
-
 @media (max-width: 440px) {
-  .contents ol, .example dl > div {
+  .example dl > div {
     grid-template-columns: 1fr;
   }
 
@@ -358,3 +264,5 @@
     margin-left: 34px;
   }
 }
+
+.tabbedGuide [role="tabpanel"] > section > h2 { margin-bottom: 12px; }

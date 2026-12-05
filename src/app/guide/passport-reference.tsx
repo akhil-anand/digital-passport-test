@@ -1,4 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { TopicTabs } from "../topic-tabs";
 import { RolePreview } from "./role-preview";
 import { StorageMap } from "./storage-map";
 import styles from "./guide.module.css";
@@ -10,26 +13,14 @@ const batteries = "https://eur-lex.europa.eu/eli/reg/2023/1542/ojn";
 const systemSteps = [
   ["1. Collect supplier data and evidence", "Invite raw-material suppliers, component makers and manufacturers to submit structured data and evidence through a supplier portal. Accept spreadsheet uploads or system integrations for larger suppliers. Match each submission to the relevant component, facility, model or batch, and record who supplied it and when."],
   ["2. Review the data with AI assistance", "AI can extract fields from supplier PDFs and spreadsheets, normalize material names and units, and flag incomplete or conflicting evidence. Show the source document and page beside each suggestion. A reviewer resolves discrepancies and approves the data before publication. Use explicit validation rules for mandatory fields, formats and access permissions."],
-  ["3. Store, publish and register the passport", "Use a durable database and document store for the company’s records, with published versions, an audit trail, stable URLs and backups. EU registration submits identifiers and the required metadata to an EU index. The business or its provider hosts the full passport. Blockchain is optional and can timestamp a record hash for later verification. Availability still depends on the hosted data and its backups."],
+  ["3. Store, publish and register the passport", "Use a durable database and document store with published versions, an audit trail, stable URLs and backups. The diagram below shows how the host and Registry connect. Blockchain is optional and can timestamp a record hash for later verification. Availability still depends on the hosted data and its backups."],
   ["4. Scan the same QR and show the permitted view", "The QR opens a mobile-friendly webpage, so a customer can start in their phone’s browser. A repairer or other eligible user can authenticate to access additional fields where product rules permit. Apply these permissions on the server to both the page and its data endpoints. A native app is optional for workflows such as offline access or scanning many products."],
 ] as const;
 
 const registration = [
-  ["Check scope and responsibility", "Identify the responsible business, applicable product rules and start date. Confirm whether the rules require a passport per model, batch or item."],
-  ["Assign identifiers and verify the data", "Assign the persistent product identifier and collect the applicable attributes and evidence. Confirm which audiences can see or update each field."],
-  ["Host the passport and arrange backup", "Publish at a persistent address in a readable and machine-readable format. Enforce access rights and, where ESPR applies, arrange a backup through a DPP service provider."],
   ["Verify the business and submit to the EU Registry", "When registration applies, complete business identity verification and submit the product identifier and required metadata through the secure interface or API. Include the commodity code where relevant. Record the returned registration identifier and retain proof of registration."],
   ["Put the QR code or other carrier into use", "Apply the carrier where the product rules specify and make it available before purchase where required, including online. Scan a printed proof from an external device and verify public and restricted access."],
   ["Maintain access and update the record", "Monitor link availability and data accuracy. Keep access for the required period, update the registration when required, and link a replacement passport to the original where applicable."],
-] as const;
-
-const lifecycle = [
-  ["Design and sourcing", "Potential data includes material and component composition, supplier declarations, substances of concern, recycled content and sourcing evidence."],
-  ["Manufacture and assembly", "Potential data includes manufacturer and facility identifiers, production dates, country of origin, batch or serial numbers, environmental footprint and conformity evidence."],
-  ["Distribution and sale", "Use product identifiers and the data carrier to make the right passport discoverable. Capture importer details, relevant commodity codes and registration proof where applicable."],
-  ["Use, maintenance and repair", "Provide care and safety instructions, expected lifetime, spare parts and repair guidance. Where required, record condition, performance or authorized service events."],
-  ["Reuse, refurbishment and remanufacturing", "Record condition or status changes where required. Check whether the next operator must update the passport or create a new one linked to the original."],
-  ["Collection, recycling and disposal", "Provide collection options, dismantling and sorting instructions, and safety information. Follow the category rules for updating the waste status and ending or retaining access."],
 ] as const;
 
 const frameworkAttributes = [
@@ -67,10 +58,17 @@ function Accordion({ name, entries }: { name: string; entries: readonly (readonl
   );
 }
 
-export function PassportReference() {
+const guideTabs = [
+  { id: "create", label: "Create a passport", anchors: ["scope", "collect", "draft", "publish", "share", "maintain"] },
+  { id: "system-flow", label: "How it works" },
+  { id: "registration", label: "Publish & register", anchors: ["backup-provider"] },
+  { id: "attributes", label: "Passport attributes", anchors: ["lifecycle"] },
+];
+
+export function PassportReference({ create }: { create: ReactNode }) {
   return (
-    <div className={styles.resources}>
-      <section id="system-flow" aria-labelledby="system-flow-title">
+    <TopicTabs tabs={guideTabs} label="DPP process topics" className={styles.tabbedGuide} panels={[create,
+      <section key="system-flow" id="system-flow" aria-labelledby="system-flow-title">
         <h2 id="system-flow-title">How the DPP system works</h2>
         <p>Supplier submissions become reviewed product records. The business publishes a passport at a stable address, and the same QR can serve different audiences according to their access rights.</p>
         <div className={styles.systemOverview}>
@@ -84,26 +82,21 @@ export function PassportReference() {
         <RolePreview />
         <p className={styles.reference}><a href={espr}>EU ESPR, Articles 9–13</a> · <a href="https://single-market-economy.ec.europa.eu/news/digital-product-passport-registry-technical-guidance-available-2026-11-16_en">Commission guidance on registry and hosting</a></p>
         <p><strong>In DPP App today.</strong> The workspace supports manual authoring and publishes a customer page, QR and JSON. A supplier portal, AI review, managed production hosting and restricted role-specific views are proposed capabilities.</p>
-      </section>
-      <section id="registration" aria-labelledby="registration-title">
+      </section>,
+      <section key="registration" id="registration" aria-labelledby="registration-title">
         <h2 id="registration-title">Publish and register a passport</h2>
-        <p>Publishing gives people access to the hosted passport. EU registration records identifiers and required metadata in the Registry. In DPP App, Published makes the passport page, QR and JSON available. EU submissions are handled separately.</p>
+        <p>Publishing gives people access to the hosted passport. EU registration records identifiers and required metadata in the Registry. In DPP App, Published makes the passport page, QR and JSON available. Check the scope and identifier under Create a passport, and review hosting under How it works before submitting.</p>
         <Accordion name="registration-steps" entries={registration} />
         <details id="backup-provider" className={styles.example}>
           <summary>What to ask a DPP service provider</summary>
           <p>Ask how backup and restore work, how the provider enforces access controls, and how you can export machine-readable records and keep passport links available if you change providers.</p>
         </details>
         <p className={styles.reference}><a href={registry}>EU Registry rules, Articles 8–9</a> · <a href="https://single-market-economy.ec.europa.eu/news/digital-product-passport-registry-technical-guidance-available-2026-11-16_en">Commission integration guidance and test environment</a></p>
-      </section>
-      <section id="lifecycle" aria-labelledby="lifecycle-title">
-        <h2 id="lifecycle-title">Explore the product lifecycle</h2>
-        <p>A DPP can carry information from sourcing and manufacture through use, repair, reuse and end of life. Product-specific rules determine which attributes and events to record and who can update them.</p>
-        <Accordion name="lifecycle-stages" entries={lifecycle} />
-        <p className={styles.reference}><a href={espr}>ESPR, Articles 7 and 9–11</a></p>
-      </section>
-      <section id="attributes" aria-labelledby="attributes-title">
+      </section>,
+      <section key="attributes" id="attributes" aria-labelledby="attributes-title">
         <h2 id="attributes-title">What goes in a passport?</h2>
         <p>Use the twelve ESPR Annex III entries as a reference. The rules for each product group determine which entries apply, how detailed they must be, and who can access them. Product rules may also allow voluntary labels such as the EU Ecolabel.</p>
+        <p id="lifecycle">For examples from sourcing through recycling, explore the <Link href="/why-dpp#product-journey">interactive product lifecycle</Link>.</p>
         <Accordion name="framework-attributes" entries={frameworkAttributes} />
         <p className={styles.reference}><a href={espr}>ESPR, Article 7 and Annex III</a></p>
         <h3>Category example · Battery passport</h3>
@@ -111,6 +104,6 @@ export function PassportReference() {
         <Accordion name="battery-attributes" entries={batteryAttributes} />
         <p className={styles.reference}><a href={batteries}>EU Batteries Regulation, Articles 77–78 and Annexes VI and XIII</a></p>
       </section>
-    </div>
+    ]} />
   );
 }

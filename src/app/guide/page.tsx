@@ -84,20 +84,7 @@ export default function GuidePage() {
         </div>
       </section>
 
-      <div className={styles.layout}>
-        <nav className={styles.contents} aria-labelledby="contents-title">
-          <h2 id="contents-title">On this page</h2>
-          <ol>
-            {steps.map((step) => <li key={step.id}><a href={`#${step.id}`}>{step.title}</a></li>)}
-          </ol>
-          <ul className={styles.resourceLinks}>
-            <li><a href="#system-flow">How the DPP system works</a></li>
-            <li><a href="#registration">Publish and register</a></li>
-            <li><a href="#lifecycle">Product lifecycle</a></li>
-            <li><a href="#attributes">Passport attributes</a></li>
-          </ul>
-        </nav>
-        <section className={styles.workflow} aria-labelledby="workflow-title">
+      <PassportReference create={<section id="create" aria-labelledby="workflow-title">
           <h2 id="workflow-title">From product data to a published passport</h2>
           <ol className={styles.timeline}>
             {steps.map((step, index) => (
@@ -139,9 +126,7 @@ export default function GuidePage() {
             <p>To start your first draft, open the workspace and choose <strong>New passport</strong>.</p>
             <Link href="/dashboard" className="button primary">Open passport workspace</Link>
           </div>
-          <PassportReference />
-        </section>
-      </div>
+        </section>} />
     </main>
   );
 }

@@ -1,0 +1,4 @@
+.tabList { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabList button { min-height: 43px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--green); font-weight: 650; }
+.tabList button:hover { border-color: #759674; }
+.tabList button[aria-selected="true"] { border-color: var(--green); background: var(--green); color: white; }

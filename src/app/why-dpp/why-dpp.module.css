@@ -1,4 +1,4 @@
-﻿.hero {
+.hero {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -19,7 +19,7 @@
 
 .section { margin: clamp(30px, 6vw, 64px) 0; scroll-margin-top: 20px; }
 .intro { margin-bottom: 18px; }
-.intro p, .stageBody, .feature dd, .regulatory p { color: var(--muted); }
+.intro p, .stageBody, .feature p, .regulatory p { color: var(--muted); }
 .intro p { margin-top: 6px; }
 
 .timeline { position: relative; list-style: none; padding: 0; margin: 0; }
@@ -40,10 +40,6 @@
 
 .feature, .regulatory { display: grid; align-items: center; gap: clamp(18px, 4vw, 40px); }
 .feature { grid-template-columns: 1fr 1fr; }
-.feature dl { margin: 12px 0 0; }
-.feature dl div + div { margin-top: 8px; }
-.feature dt { font-weight: 700; }
-.feature dd { margin: 0; }
 .regulatory { grid-template-columns: 1fr auto; border-top: 1px solid var(--line); margin-top: clamp(30px, 6vw, 64px); padding-top: 24px; }
 .regulatory p { margin: 6px 0; }
 .regulatory > a { justify-self: start; }
@@ -82,3 +78,8 @@
   .timeline details[open] .stageBody, .circularStage > div { animation: none; }
   .timeline summary svg { transition: none; }
 }
+
+.impactTabs { margin-top: clamp(22px, 4vw, 38px); }
+.impactTabs [role="tabpanel"] > div > :first-child { margin-top: 22px; }
+.impactTabs [role="tabpanel"] > div > :last-child { margin-bottom: 0; }
+.feature p { margin-top: 8px; }
