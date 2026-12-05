@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 import { findPublishedPassport } from "@/lib/passport-store";
 
-export async function GET(request: Request, { params }: RouteContext<"/passport/[id]/qr">) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const cacheControl = { "Cache-Control": "no-store" };
   if (!findPublishedPassport(id)) {

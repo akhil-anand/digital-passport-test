@@ -36,3 +36,5 @@ export const samples: Passport[] = [
     updatedAt: "2026-05-10T12:00:00.000Z",
   },
 ];
+
+export const publishedSamples = samples.filter(({ status }) => status === "Published");

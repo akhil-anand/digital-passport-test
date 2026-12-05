@@ -1,6 +1,6 @@
 import { findPublishedPassport } from "@/lib/passport-store";
 
-export async function GET(_request: Request, { params }: RouteContext<"/passport/[id]/data">) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const passport = findPublishedPassport(id);
   return Response.json(passport ?? { error: "Passport unavailable." }, {

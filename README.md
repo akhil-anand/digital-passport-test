@@ -13,6 +13,14 @@ npm run dev
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). SQLite stores records in `.data/passports.sqlite`. To use a different file, set the `PASSPORT_DB_PATH` environment variable before starting the app.
 
+## GitHub Pages
+
+The Pages build is a read-only demo using the bundled sample records. It includes the guide, registry search and filters, and public pages, JSON and QR labels for published samples. Authoring is available in the local SQLite workspace.
+
+In the repository's **Settings → Pages**, select **GitHub Actions** as the source. The deployment workflow runs on pushes to `main` and can also be run manually from the Actions tab. The default URL is https://akhil-anand.github.io/digital-passport-test/.
+
+To generate the Pages artifact locally, set `GITHUB_PAGES=true` in your shell and run `npm run build`. The export is written to `out/`. Serve it under `/digital-passport-test` to match the deployed URL.
+
 ## MVP plan
 
 | Step | Delivered workflow |

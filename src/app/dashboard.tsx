@@ -15,7 +15,10 @@ const views = [
 type View = (typeof views)[number]["value"];
 type Overlay = { type: "edit"; passport?: Passport } | { type: "share"; passport: Passport };
 
-export default function Dashboard({ initialPassports }: { initialPassports: Passport[] }) {
+export default function Dashboard({ initialPassports, readOnly = false }: {
+  initialPassports: Passport[];
+  readOnly?: boolean;
+}) {
   const [passports, setPassports] = useState(initialPassports);
   const [view, setView] = useState<View>("All");
   const [query, setQuery] = useState("");
@@ -58,14 +61,14 @@ export default function Dashboard({ initialPassports }: { initialPassports: Pass
         </nav>
         <div className="sidebar-foot">
           <Link href="/guide" className="sidebar-link"><Icon name="help" size={18} /> Passport guide</Link>
-          <div className="workspace-id"><span className="workspace-avatar"><Icon name="box" size={17} /></span><div>Local workspace<small>SQLite storage</small></div></div>
+          <div className="workspace-id"><span className="workspace-avatar"><Icon name="box" size={17} /></span><div>{readOnly ? "Sample workspace" : "Local workspace"}<small>{readOnly ? "Read-only demo" : "SQLite storage"}</small></div></div>
         </div>
       </aside>
 
       <main className="workspace">
         <header className="topbar">
           <span>Workspace <span className="breadcrumb-divider">/</span> <strong>Product passports</strong></span>
-          <button type="button" className="button primary" onClick={() => setOverlay({ type: "edit" })}><Icon name="plus" size={18} /> New passport</button>
+          {!readOnly && <button type="button" className="button primary" onClick={() => setOverlay({ type: "edit" })}><Icon name="plus" size={18} /> New passport</button>}
         </header>
         <div className="content">
           <section className="hero">
@@ -96,7 +99,7 @@ export default function Dashboard({ initialPassports }: { initialPassports: Pass
 
           <section className="registry" aria-labelledby="registry-title">
             <header className="registry-heading">
-              <div><h2 id="registry-title">Passport registry</h2><p>Find, edit and share your product records.</p></div>
+              <div><h2 id="registry-title">Passport registry</h2><p>{readOnly ? "Browse sample products and share published passports." : "Find, edit and share your product records."}</p></div>
               <span className="registry-count" aria-live="polite">{results.length} {results.length === 1 ? "passport" : "passports"}</span>
             </header>
             <div className="registry-box">
@@ -126,7 +129,7 @@ export default function Dashboard({ initialPassports }: { initialPassports: Pass
                       <tr key={passport.id}>
                         <th scope="row">
                           <div className="product"><ProductIcon category={passport.category} /><div>
-                            <button type="button" className="product-name" onClick={() => setOverlay({ type: "edit", passport })}>{passport.name}</button>
+                            {readOnly ? <strong>{passport.name}</strong> : <button type="button" className="product-name" onClick={() => setOverlay({ type: "edit", passport })}>{passport.name}</button>}
                             <span>{passport.sku}</span>
                           </div></div>
                         </th>
@@ -138,7 +141,7 @@ export default function Dashboard({ initialPassports }: { initialPassports: Pass
                             <Link className="icon-button" href={`/passport/${passport.id}`} prefetch={false} aria-label={`View ${passport.name} passport`} title="View passport"><Icon name="globe" size={17} /></Link>
                             <button className="icon-button" type="button" onClick={() => setOverlay({ type: "share", passport })} aria-label={`Share ${passport.name} passport`} title="Share passport"><Icon name="qr" size={17} /></button>
                           </>}
-                          <button className="icon-button" type="button" onClick={() => setOverlay({ type: "edit", passport })} aria-label={`Edit ${passport.name} passport`} title="Edit passport"><Icon name="edit" size={17} /></button>
+                          {!readOnly && <button className="icon-button" type="button" onClick={() => setOverlay({ type: "edit", passport })} aria-label={`Edit ${passport.name} passport`} title="Edit passport"><Icon name="edit" size={17} /></button>}
                         </div></td>
                       </tr>
                     ))}</tbody>
@@ -147,7 +150,7 @@ export default function Dashboard({ initialPassports }: { initialPassports: Pass
               ) : (
                 <div className="empty">
                   <Icon name="search" size={25} />
-                  <h3>No matching passports</h3><p>Clear the filters or create a new passport.</p>
+                  <h3>No matching passports</h3><p>{readOnly ? "Clear the filters to see more passports." : "Clear the filters or create a new passport."}</p>
                   <button className="button secondary" type="button" onClick={() => { setView("All"); setCategory(""); setQuery(""); }}>Clear filters</button>
                 </div>
               )}

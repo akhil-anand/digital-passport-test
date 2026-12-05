@@ -107,8 +107,10 @@ export function Editor({ passport, onDismiss, onSaved }: {
 }
 
 export function Share({ passport, onDismiss }: { passport: Passport; onDismiss: () => void }) {
-  const path = `/passport/${passport.id}`;
-  const url = new URL(path, window.location.href).href;
+  const pages = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
+  const path = `${process.env.NEXT_PUBLIC_BASE_PATH}/passport/${passport.id}`;
+  const qr = `${path}/${pages ? "qr.svg" : "qr"}`;
+  const url = new URL(pages ? `${path}/` : path, window.location.href).href;
   const [feedback, setFeedback] = useState("");
 
   async function copy() {
@@ -124,11 +126,11 @@ export function Share({ passport, onDismiss }: { passport: Passport; onDismiss: 
     <Modal title="Share passport" onDismiss={onDismiss}>
       <div className="share-body">
         <p>{passport.name}</p>
-        <Image src={`${path}/qr`} width={200} height={200} unoptimized alt={`QR code for ${passport.name}`} />
+        <Image src={qr} width={200} height={200} unoptimized alt={`QR code for ${passport.name}`} />
         <label>Passport link<input readOnly value={url} onFocus={(event) => event.target.select()} /></label>
         <p className="feedback" role="status">{feedback}</p>
         <footer className="modal-actions">
-          <a href={`${path}/qr`} download={`${passport.id}-qr.svg`} className="button secondary">Download QR</a>
+          <a href={qr} download={`${passport.id}-qr.svg`} className="button secondary">Download QR</a>
           <button className="button primary" type="button" onClick={copy}>Copy link</button>
         </footer>
       </div>
