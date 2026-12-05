@@ -1,0 +1,286 @@
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 4vw, 44px) 45px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 76px;
+}
+
+.brand {
+  display: inline-flex;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.hero {
+  padding-block: clamp(28px, 5vw, 58px);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 60%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black);
+  background: repeating-linear-gradient(90deg, #d6ed9828 0 1px, transparent 1px 29px),
+    repeating-linear-gradient(0deg, #d6ed9828 0 1px, transparent 1px 29px);
+}
+
+.heroCopy h1 {
+  max-width: 780px;
+  line-height: 1.05;
+}
+
+.heroCopy p {
+  max-width: 57ch;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  align-items: start;
+  gap: clamp(20px, 4vw, 44px);
+  margin-top: 28px;
+}
+
+.workflow {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.workflow > h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.contents {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 20px;
+  background: #fdfefb;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 15px 17px;
+}
+
+.contents h2 {
+  font-size: 1rem;
+  font-weight: 690;
+  margin-bottom: 7px;
+}
+
+.contents ol {
+  margin: 0;
+  padding-left: 1.35rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.contents li + li {
+  margin-top: 3px;
+}
+
+.contents a {
+  display: inline-block;
+  padding: 4px 0;
+  text-underline-offset: 3px;
+}
+
+.contents a:hover, .reference a:hover {
+  color: #285c3f;
+}
+
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.step {
+  --track: 42px;
+  position: relative;
+  padding: 0 0 14px var(--track);
+  scroll-margin-top: 18px;
+}
+
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: -16px;
+  left: 15px;
+  border-left: 1px solid #aabea7;
+}
+
+.marker {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #e8efd9;
+  border: 1px solid #cbdab9;
+  color: var(--green);
+  font-size: .875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  padding: clamp(13px, 3vw, 22px);
+}
+
+.step:target .card {
+  border-color: #759674;
+}
+
+.card h3 {
+  margin-bottom: 7px;
+  font-size: clamp(1.13rem, 2.5vw, 1.4rem);
+  letter-spacing: -.027em;
+  line-height: 1.25;
+}
+
+.card p, .next p {
+  color: var(--muted);
+}
+
+.reference {
+  margin-top: 8px;
+  font-size: .9rem;
+  text-underline-offset: 3px;
+}
+
+.folio {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: #edf3e7;
+  color: var(--green);
+}
+
+.folio svg {
+  margin-top: 2px;
+}
+
+.folio h4 {
+  font-size: .9rem;
+  margin: 0 0 3px;
+}
+
+.folio p {
+  color: #385344;
+}
+
+.example {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.example summary {
+  color: var(--green);
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.example dl {
+  margin: 9px 0 0;
+}
+
+.example dl > div {
+  display: grid;
+  grid-template-columns: minmax(125px, 36%) minmax(0, 1fr);
+  gap: 5px 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.example dt {
+  font-weight: 620;
+}
+
+.example dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 14px;
+  margin: 5px 0 0 42px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 21px;
+  }
+
+  .contents, .workflow {
+    grid-area: auto;
+  }
+
+  .contents {
+    position: static;
+  }
+
+  .contents ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 22px;
+  }
+
+  .contents li + li {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 440px) {
+  .contents ol, .example dl > div {
+    grid-template-columns: 1fr;
+  }
+
+  .step {
+    --track: 34px;
+  }
+
+  .marker {
+    width: 26px;
+    height: 26px;
+  }
+
+  .step:not(:last-child)::before {
+    left: 12px;
+  }
+
+  .next {
+    margin-left: 34px;
+  }
+}
